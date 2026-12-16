@@ -4,10 +4,17 @@
 
 using namespace geode::prelude;
 
-// Helper to swap the portrait sprite with a custom PNG from resources/
-void applyCustomPortrait(CCSprite* portraitSprite, std::string const& filename) {
+void applyCustomPortrait(CCSprite* portraitSprite, std::string const& frameName) {
     if (!portraitSprite) return;
-    if (auto custom = CCSprite::create(filename.c_str())) {
+
+    // 1. Load from Geode's packed mod spritesheet ("resources/*.png" in mod.json)
+    if (auto frame = CCSpriteFrameCache::get()->spriteFrameByName(frameName.c_str())) {
+        portraitSprite->setDisplayFrame(frame);
+        return;
+    }
+
+    // 2. Fallback: load as a standalone image file
+    if (auto custom = CCSprite::create(frameName.c_str())) {
         portraitSprite->setTexture(custom->getTexture());
         portraitSprite->setTextureRect(custom->getTextureRect());
     }
@@ -21,13 +28,12 @@ class $modify(CustomPortraitDialogLayer, DialogLayer) {
 
         std::string speaker = object->m_character;
 
-        // Match speaker names to your PNGs in resources/
+        // Match speaker names to your exact PNG filenames in resources/
         if (speaker == "emoji") {
             applyCustomPortrait(m_characterSprite, "emoji.png"_spr);
         } else if (speaker == "Javier") {
             applyCustomPortrait(m_characterSprite, "javier.png"_spr);
         }
-        // Vanilla characters (Scratch, Potbor, The Wraith, etc.) keep their normal icons!
     }
 };
 
