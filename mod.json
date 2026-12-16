@@ -9,7 +9,7 @@
 	"developer": "nanayrose1215",
 	"description": "Plays a custom dialogue sequence with custom portraits.",
 	"resources": {
-		"sprites": [
+		"files": [
 			"resources/*.png"
 		]
 	}
