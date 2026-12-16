@@ -1,11 +1,16 @@
 {
-    "geode": "5.11.2",
-    "gd": {
-        "android": "2.2081"
-    },
-    "id": "yourname.custom-dialog",
-    "name": "Custom Dialog",
-    "version": "v1.0.0",
-    "developer": "YourName",
-    "description": "Custom mod"
+	"geode": "5.11.2",
+	"gd": {
+		"android": "2.2081"
+	},
+	"id": "nanayrose1215.custom-dialog",
+	"name": "Custom Dialog",
+	"version": "v1.0.0",
+	"developer": "nanayrose1215",
+	"description": "Plays a custom dialogue sequence with custom portraits.",
+	"resources": {
+		"sprites": [
+			"resources/*.png"
+		]
+	}
 }
