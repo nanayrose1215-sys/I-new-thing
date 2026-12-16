@@ -7,9 +7,8 @@ class $modify(MyDialogPauseLayer, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
 
-        auto winSize = CCDirector::sharedDirector()->getWinSize();
+        auto winSize = CCDirector::get()->getWinSize();
 
-        // Create a simple button sprite using a built-in GD icon
         auto btnSprite = CCSprite::createWithSpriteFrameName("GJ_chatBtn_001.png");
         btnSprite->setScale(0.8f);
 
