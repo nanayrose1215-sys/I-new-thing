@@ -4,35 +4,48 @@
 
 using namespace geode::prelude;
 
-void applyCustomPortrait(CCSprite* portraitSprite, std::string const& frameName) {
-    if (!portraitSprite) return;
-
-    // 1. Load from Geode's packed mod spritesheet ("resources/*.png" in mod.json)
-    if (auto frame = CCSpriteFrameCache::get()->spriteFrameByName(frameName.c_str())) {
-        portraitSprite->setDisplayFrame(frame);
-        return;
-    }
-
-    // 2. Fallback: load as a standalone image file
-    if (auto custom = CCSprite::create(frameName.c_str())) {
-        portraitSprite->setTexture(custom->getTexture());
-        portraitSprite->setTextureRect(custom->getTextureRect());
-    }
-}
-
 class $modify(CustomPortraitDialogLayer, DialogLayer) {
     void displayDialogObject(DialogObject* object) {
         DialogLayer::displayDialogObject(object);
 
         if (!object || !m_characterSprite) return;
 
-        std::string speaker = object->m_character;
+        // Remove any previous custom portrait we added
+        if (auto oldCustom = m_mainLayer->getChildByID("custom-portrait"_spr)) {
+            oldCustom->removeFromParent();
+        }
+        m_characterSprite->setVisible(true);
 
-        // Match speaker names to your exact PNG filenames in resources/
+        std::string speaker = object->m_character;
+        std::string spriteName = "";
+
         if (speaker == "emoji") {
-            applyCustomPortrait(m_characterSprite, "emoji.png"_spr);
+            spriteName = "emoji.png"_spr;
         } else if (speaker == "Javier") {
-            applyCustomPortrait(m_characterSprite, "javier.png"_spr);
+            spriteName = "javier.png"_spr;
+        }
+
+        if (spriteName.empty()) return;
+
+        // Try loading from Geode's spritesheet first, then standalone file
+        CCSprite* customSprite = CCSprite::createWithSpriteFrameName(spriteName.c_str());
+        if (!customSprite || customSprite->getUserObject("geode.texture-loader/fallback")) {
+            customSprite = CCSprite::create(spriteName.c_str());
+        }
+
+        if (customSprite) {
+            // Hide vanilla portrait and match its position
+            m_characterSprite->setVisible(false);
+            customSprite->setID("custom-portrait"_spr);
+            customSprite->setPosition(m_characterSprite->getPosition());
+
+            // Auto-scale so large images fit neatly inside the dialog box (~65px)
+            float maxSide = std::max(customSprite->getContentSize().width, customSprite->getContentSize().height);
+            if (maxSide > 0.f) {
+                customSprite->setScale(65.f / maxSide);
+            }
+
+            m_mainLayer->addChild(customSprite, m_characterSprite->getZOrder());
         }
     }
 };
