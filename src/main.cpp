@@ -1,7 +1,35 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PauseLayer.hpp>
+#include <Geode/modify/DialogLayer.hpp>
 
 using namespace geode::prelude;
+
+// Helper to swap the portrait sprite with a custom PNG from resources/
+void applyCustomPortrait(CCSprite* portraitSprite, std::string const& filename) {
+    if (!portraitSprite) return;
+    if (auto custom = CCSprite::create(filename.c_str())) {
+        portraitSprite->setTexture(custom->getTexture());
+        portraitSprite->setTextureRect(custom->getTextureRect());
+    }
+}
+
+class $modify(CustomPortraitDialogLayer, DialogLayer) {
+    void displayDialogObject(DialogObject* object) {
+        DialogLayer::displayDialogObject(object);
+
+        if (!object || !m_characterSprite) return;
+
+        std::string speaker = object->m_character;
+
+        // Match speaker names to your PNGs in resources/
+        if (speaker == "emoji") {
+            applyCustomPortrait(m_characterSprite, "emoji.png"_spr);
+        } else if (speaker == "Javier") {
+            applyCustomPortrait(m_characterSprite, "javier.png"_spr);
+        }
+        // Vanilla characters (Scratch, Potbor, The Wraith, etc.) keep their normal icons!
+    }
+};
 
 class $modify(MyDialogPauseLayer, PauseLayer) {
     void customSetup() {
